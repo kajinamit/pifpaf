@@ -27,7 +27,7 @@ class RabbitMQDriver(drivers.Driver):
 
     def __init__(self, port=DEFAULT_PORT, nodename=DEFAULT_NODENAME,
                  username=DEFAULT_USERNAME, password=DEFAULT_PASSWORD,
-                 cluster=False,
+                 cluster=False, server_log_dir=None, server_log_file=None,
                  **kwargs):
         """Create a new RabbitMQ server."""
         super(RabbitMQDriver, self).__init__(**kwargs)
@@ -36,6 +36,8 @@ class RabbitMQDriver(drivers.Driver):
         self.username = username
         self.password = password
         self.cluster = cluster
+        self.log_dir = server_log_dir
+        self.log_file = server_log_file
         self._path = ["/usr/lib/rabbitmq/bin/",
                       "/usr/libexec/rabbitmq/",
                       "/usr/local/sbin"]
@@ -62,6 +64,10 @@ class RabbitMQDriver(drivers.Driver):
             {"param_decls": ["--password"],
              "default": cls.DEFAULT_PASSWORD,
              "help": "RabbitMQ password"},
+            {"param_decls": ["--server-log-dir"],
+             "help": "RabbitMQ log directory"},
+            {"param_decls": ["--server-log-file"],
+             "help": "RabbitMQ log file"},
         ]
 
     def get_port(self, nodename):
@@ -128,6 +134,10 @@ class RabbitMQDriver(drivers.Driver):
             "RABBITMQ_MNESIA_BASE": self.tempdir,
             "HOME": self.tempdir,
         }
+        if self.log_dir:
+            self.env["RABBITMQ_LOG_BASE"] = self.log_dir
+        if self.log_file:
+            self.env["RABBITMQ_LOGS"] = self.log_file
 
         if self.cluster:
             n1 = self.nodename + "-1@localhost"
